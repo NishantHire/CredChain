@@ -24,6 +24,7 @@
     </a>
 
     <nav aria-label="Stakeholder views">
+      <button class="nav" data-page="account"><span>◉</span> Wallet sign-in</button>
       <button
         class="nav active"
         data-page="overview"
@@ -49,6 +50,8 @@
       </button>
     </nav>
 
+    <button class="nav" data-page="admin"><span>⚙</span> Administration</button>
+
     <div class="side-bottom">
       ISSUE. SHARE. VERIFY.
     </div>
@@ -60,6 +63,7 @@
         Workspace /
         <strong id="page-name">Overview</strong>
       </span>
+      <button class="secondary" id="account-button">Connect wallet</button>
     </header>
 
     <div class="content">
@@ -74,6 +78,33 @@
         aria-live="polite"
         hidden
       ></div>
+
+      <section class="page" id="account" hidden>
+        <div class="eyebrow">YOUR WALLET. YOUR IDENTITY.</div>
+        <h1>Sign in with your wallet.</h1>
+        <p class="lead">Connect MetaMask and sign a one-time message. No password or private key is sent to CredChain.</p>
+        <div class="two-columns">
+          <article class="card">
+            <h2>Choose your role</h2>
+            <form id="login-form">
+              <label>Role<select id="login-role"><option value="student">Student</option><option value="university">University</option><option value="employer">Employer</option><option value="admin">Administrator</option></select></label>
+              <button class="primary" type="submit">Connect &amp; sign in</button>
+            </form>
+            <p class="footnote">Select your account in MetaMask before connecting. A university account must be approved by the registry administrator.</p>
+            <div id="session-card" hidden>
+              <hr><h3>Connected identity</h3><dl><dt>Role</dt><dd id="session-role"></dd><dt>Wallet</dt><dd id="session-address"></dd><dt>DID</dt><dd id="session-did"></dd><dt>Identity registration</dt><dd id="session-registration"></dd></dl>
+              <div class="actions"><button class="primary" id="register-identity">Register my identity</button><button class="secondary" id="sign-out">Sign out</button></div>
+            </div>
+          </article>
+          <article class="card">
+            <h2>Getting connected</h2>
+            <p class="muted">Use the local Ethereum network shown above. The application can ask MetaMask to add it. Keep the local blockchain terminal running.</p>
+            <p class="muted">For coursework testing, import a development account from your own Hardhat terminal into a separate test wallet. Never use these public development keys for real funds.</p>
+            <details><summary>Configured test accounts</summary><div id="sample-accounts"></div></details>
+            <p class="footnote">Wallet signatures prove control of an account. Universities remain responsible for checking student names and academic achievements. Institution names here are examples, with no live university integration.</p>
+          </article>
+        </div>
+      </section>
 
       <!-- Overview -->
       <section class="page" id="overview">
@@ -208,7 +239,7 @@
         </div>
 
         <p class="footnote">
-          Institution login and wallet authentication are planned enhancements.
+          Sign in with your wallet. Universities issue credentials, students control sharing, and employers request proof of ownership.
         </p>
       </section>
 
@@ -221,8 +252,8 @@
         <h1>Issue with a trusted identity.</h1>
 
         <p class="lead">
-          Arizona State University uses an approved local Ethereum account.
-          Each issuance creates a transaction on the local development chain.
+          <span id="issuer-label">Your university</span> issues using its approved wallet.
+          You review and sign each transaction in your wallet.
         </p>
 
         <div class="two-columns">
@@ -263,6 +294,11 @@
               </label>
 
               <label>
+                Student wallet address
+                <input name="studentAccount" id="student-account" placeholder="0x…" required maxlength="42">
+              </label>
+
+              <label>
                 Registered student DID
                 <textarea
                   id="student-did"
@@ -277,7 +313,7 @@
             </form>
 
             <p class="footnote">
-              Credentials are issued to the registered student account.
+              The recipient must register their wallet identity first. Names are statements made by the issuing university.
             </p>
           </article>
 
@@ -305,7 +341,7 @@
               </button>
 
               <button class="primary" id="save-issued">
-                Add to student wallet
+                Retry student delivery
               </button>
             </div>
 
@@ -338,6 +374,11 @@
             ></div>
           </article>
         </div>
+      <article class="card collection-card" id="issuer-history-card">
+        <h2>Your university’s issued credentials</h2>
+        <button class="secondary" id="refresh-issued">Refresh issued credentials</button>
+        <div id="issuer-credentials" class="credential-list"></div>
+      </article>
       </section>
 
       <!-- Student -->
@@ -349,17 +390,19 @@
         <h1>Keep it. Share it.</h1>
 
         <p class="lead">
-          Save a signed credential in this browser, then download
-          or present it to the employer verifier.
+          Your inbox shows credentials delivered to your signed-in wallet.
+          Download a document or sign an employer’s verification request.
         </p>
 
         <div class="two-columns">
           <article class="card">
-            <h2>Student credential wallet</h2>
+            <h2>Your credential inbox</h2>
+            <button class="secondary" id="refresh-wallet">Refresh inbox</button>
+            <div id="student-credentials" class="credential-list"></div>
 
             <p class="muted">
-              Credentials are saved in this browser and can be
-              downloaded or shared for verification.
+              Only credentials for your wallet are returned by the server.
+              You can also open a signed document you previously downloaded.
             </p>
 
             <label>
@@ -381,7 +424,7 @@
             </label>
 
             <button class="primary" id="import-wallet">
-              Save credential to this browser
+              Open credential
             </button>
           </article>
 
@@ -389,12 +432,12 @@
             <h2>Your saved credential</h2>
 
             <div id="wallet-empty" class="empty">
-              Your wallet is ready for its first credential.
+              Select a credential from your inbox or open a downloaded document.
             </div>
 
             <div id="wallet-card" hidden>
               <div class="pill">
-                IMPORTED · VERIFY BEFORE RELYING ON IT
+                SIGNED DOCUMENT · STATUS CHECKED AGAINST REGISTRY
               </div>
 
               <h3 id="wallet-name"></h3>
@@ -410,7 +453,7 @@
 
               <div class="actions">
                 <button class="primary" id="present-wallet">
-                  Present to employer <span>↗</span>
+                  Copy document for employer <span>↗</span>
                 </button>
 
                 <button class="secondary" id="download-wallet">
@@ -424,6 +467,14 @@
             </div>
           </article>
         </div>
+      <article class="card collection-card">
+        <h2>Prove ownership to an employer</h2>
+        <p class="muted">Select a credential above. Paste the employer’s request, then sign it with the same student wallet. Requests expire after ten minutes and can be verified once.</p>
+        <label>Employer request JSON<textarea id="holder-request" rows="5" placeholder="Paste the request the employer shared with you."></textarea></label>
+        <button class="primary" id="sign-presentation">Sign holder proof</button>
+        <label class="file-label">Signed presentation JSON<textarea id="holder-presentation" rows="6" readonly></textarea></label>
+        <div class="actions"><button class="secondary" id="copy-presentation">Copy presentation</button><button class="secondary" id="download-presentation">Download presentation</button></div>
+      </article>
       </section>
 
       <!-- Employer -->
@@ -447,7 +498,7 @@
             <h2>Presented credential</h2>
 
             <label>
-              Signed credential JSON
+              Credential or holder presentation JSON
               <textarea
                 id="verify-json"
                 rows="12"
@@ -500,25 +551,27 @@
 
             <hr>
 
-            <h3>Contract permission check</h3>
-
-            <p class="muted">
-              Simulate an issuance call from an unapproved local account.
-              The contract should reject it with “Approved issuer only.”
-              This is a read-only transaction simulation.
-            </p>
-
-            <button class="secondary" id="unauthorized">
-              Test unauthorized issuer
-            </button>
-
-            <div
-              id="unauthorized-result"
-              class="result"
-              hidden
-            ></div>
+            <h3>Request student wallet proof</h3>
+            <p class="muted">Verify the original document first. Create a request and send it to the student. They sign it and return a presentation. Paste that presentation on the left and verify it once.</p>
+            <button class="secondary" id="create-request">Create verification request</button>
+            <label class="file-label">Request JSON<textarea id="employer-request" rows="6" readonly></textarea></label>
+            <button class="secondary" id="copy-request">Copy request</button>
           </article>
         </div>
+      </section>
+
+      <section class="page" id="admin" hidden>
+        <div class="eyebrow">REGISTRY ADMINISTRATION</div><h1>Manage trusted universities.</h1>
+        <p class="lead">Only the registry administrator can approve or disable a university wallet. The wallet must register its identity first.</p>
+        <article class="card">
+          <form id="issuer-admin-form">
+            <label>University wallet address<input id="admin-issuer-address" required maxlength="42" placeholder="0x…"></label>
+            <label>University name<input id="admin-issuer-name" required maxlength="120" placeholder="Institution name"></label>
+            <label>Approval<select id="admin-issuer-approved"><option value="true">Approved</option><option value="false">Disabled</option></select></label>
+            <button class="primary" type="submit">Sign university update</button>
+          </form>
+          <div id="admin-receipt" class="receipt" hidden></div>
+        </article>
       </section>
 
       <!-- Blockchain activity -->

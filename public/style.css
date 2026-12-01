@@ -795,3 +795,6 @@ footer {
     margin-top: 5px;
   }
 }
+
+/* Wallet sessions and credential inboxes */
+select{display:block;width:100%;border:1px solid #ced8c7;border-radius:5px;background:#fcfdf9;padding:10px 11px;color:var(--ink);font:inherit;margin-top:6px;min-width:0}select:focus{outline:2px solid #94aa7b;outline-offset:1px}.collection-card{margin-top:22px}.credential-list{display:grid;gap:12px;margin:18px 0}.credential-item{border:1px solid var(--line);border-radius:6px;padding:15px;overflow-wrap:anywhere}.credential-item h3{margin:0 0 5px}.credential-item p{margin:4px 0;font-size:11px;color:var(--muted)}.credential-item .actions{margin-top:10px}summary{cursor:pointer;font-size:12px;font-weight:550}#sample-accounts{margin-top:14px}#sample-accounts p{font-size:11px;border-top:1px solid var(--line);padding-top:9px}#sample-accounts code{display:block;font-size:10px;overflow-wrap:anywhere}.topbar{gap:12px}.topbar .secondary{max-width:55%;overflow-wrap:anywhere}.sidebar>.nav{margin-top:12px}.result.document-only{background:#fff8e8;border-color:#d6c38b;color:#6c571d}.busy{opacity:.7}.empty{overflow-wrap:anywhere}.page{padding-bottom:4px}@media(max-width:700px){.sidebar>.nav{display:inline-flex;margin-top:8px}.topbar .secondary{font-size:10px;padding:7px 9px}.topbar{height:auto;min-height:55px;padding-top:10px;padding-bottom:10px}}

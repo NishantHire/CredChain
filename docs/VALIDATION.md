@@ -1,31 +1,19 @@
-# Validation and presentation claims
+# Validation record
 
-## Verified in the authoring workspace
+## Checks executed in this workspace
 
-- Node.js 24.22.1.
-- `npm test`: 14 isolated logic tests pass.
-- `npm run check`: JavaScript syntax, duplicate-ID, and HTML/JavaScript-reference checks pass.
+- 37 passing Node tests: schema/digests, actual ECDSA wallet login signatures, challenge replay/expiry/domain/role binding, session expiry/logout/CSRF, persistent delivery, and authenticated multi-user HTTP flows.
+- JavaScript syntax and HTML/JavaScript ID reference checks pass.
+- The HTTP suite uses a registry test double. Its wallet signatures are real, but it is not an EVM test.
 
-The isolated tests use doubles for registry responses and signer recovery. They exercise application decisions; they do not establish that ECDSA signatures, Solidity bytecode, or the EVM integration work.
+The npm registry rejects package downloads in this workspace. Ethers 6.17.0's official bundled distribution was loaded from the tagged `ethers-io/ethers.js` repository for local authentication/HTTP checks. This temporary runtime is ignored by Git; normal installs use the package lock.
 
-## Must be run on your machine
+## Separate checks to complete
 
-Package downloads returned HTTP 403 in the authoring workspace. Therefore the supplied Solidity compiler, Ethers dependency, and Hardhat node could not be installed there. `npm run test:chain` is supplied but was not run there. It exercises a genuine deployed contract and real issuer signatures and must pass on your machine.
+- `npm run test:chain`: compiles the unchanged registry and starts an isolated Hardhat node. Covers real transactions for two issuers and holders, cross-university revocation, issuer disabling, signatures, one-time holder proofs, expiry and activity logs.
+- `npm run test:browser`: real browser/HTTP/signatures with an injected test wallet adapter and registry double. Covers role sign-in, document delivery and inbox isolation, ownership proof/replay, tampering, revocation, account-change sign-out, and mobile overflow.
+- Manual MetaMask acceptance: import local development accounts, sign in, issue, switch accounts, sign a holder presentation, verify, and revoke. Automated wallet adapters cannot verify MetaMask extension dialogs.
 
-Browser rendering and the full UI workflow have also not been verified in a real browser in the authoring workspace. The README provides a manual walkthrough for that check.
+A GitHub Actions workflow runs installation, static checks, Node tests, the EVM suite, and the browser suite. Consult the run result for the final-project commit; do not treat a configured workflow as a passing result.
 
-Do not report the number of isolated logic tests as the number of smart-contract tests. Do not claim public-testnet deployment, real university integration, standard VC conformance, multi-user authentication, or a security audit.
-
-## Recording gate
-
-Record only after:
-
-1. `npm test`, `npm run check`, and `npm run test:chain` pass locally.
-2. The app's banner identifies the live local Ethereum registry.
-3. A new credential passes verification.
-4. An edited degree fails verification.
-5. The original fails after revocation.
-6. The contract rejects the unauthorized issuance simulation.
-7. The GitHub files can be opened and explained.
-
-If only part of the workflow works, the interim assignment permits in-progress work. Record the working part, explicitly identify the rest, and adjust the presentation script to match what was actually observed.
+No public testnet deployment, real university integration, security audit, W3C credential conformance, encrypted storage, or real-world student identity verification is claimed.
