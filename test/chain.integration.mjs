@@ -80,6 +80,22 @@ test('local EVM: two issuers, two holders, permissions and one-time presentation
     assert.equal((await verifier.request('verify', { envelope: second.envelope })).body.status, 'UNTRUSTED_ISSUER');
     await (await contract.setIssuer(issuer2, 'Example Technical University', true)).wait();
   });
+  await t.test('a new wallet self-registers and can become an approved university', async () => {
+    const newSigner = await provider.getSigner(7), newAddress = await newSigner.getAddress();
+    const newcomer = httpClient(base, newSigner);
+    assert.equal((await newcomer.login('university')).status, 403);
+    assert.equal((await newcomer.login('student')).status, 200);
+    assert.equal((await newcomer.request('session')).body.actor.registered, false);
+    const registration = await newcomer.request('identity/prepare', {});
+    const registered = await newSigner.sendTransaction(registration.body.transaction); await registered.wait();
+    assert.equal((await newcomer.request('transactions/confirm', { transactionHash: registered.hash })).status, 200);
+    assert.equal((await newcomer.request('session')).body.actor.registered, true);
+    const approval = await administrator.request('issuers/prepare', { account: newAddress, name: 'New University', approved: true });
+    const approved = await signers[0].sendTransaction(approval.body.transaction); await approved.wait();
+    assert.equal((await newcomer.login('university')).status, 200);
+    const credential = await newcomer.issue({ ...input, degree: 'New University Certificate' });
+    assert.equal((await verifier.request('verify', { envelope: credential.envelope })).body.status, 'VERIFIED_DOCUMENT');
+  });
   await t.test('expiration is enforced by both contract and document verification', async () => {
     await provider.send('evm_increaseTime', [366 * 86400]); await provider.send('evm_mine', []);
     assert.equal((await verifier.request('verify', { envelope: second.envelope })).body.status, 'EXPIRED_OR_NOT_YET_VALID');
