@@ -14,9 +14,13 @@ The HTTP tests use a registry double with real signatures. The separate EVM suit
 
 The workspace itself passed the 37 Node tests and static checks. Its npm downloads were blocked and its browser binary unavailable, so full integration/browser validation was completed in GitHub Actions instead. Earlier workflow failures were browser environment setup failures; the successful run uses the runner's preinstalled Chrome.
 
-## Manual acceptance still required
+## Manual MetaMask results reported by the project owner
 
-Run the README workflow with the real MetaMask extension on the presentation machine: import development accounts, sign in, issue a credential, switch accounts, sign and verify a holder presentation, and revoke. Use `docs/LOCAL_ACCEPTANCE.md` to record the observed results. The old interim walkthrough does not count as testing these new wallet dialogs.
+On December 1, 2026, the project owner ran the final-project branch on a Mac. The 37 Node tests, static checks, and 9 reported EVM tests passed locally. The owner also reported successful real MetaMask sign-in as University, Student and Employer; credential issuance and student delivery; document verification; one-time holder proof verification; reused-proof rejection; edited-document rejection; original-issuer revocation; and a separate Student B inbox that excluded Nick's credential.
+
+A confusing empty result card on reused-proof rejection was corrected in commit `6577234c81050abed6330d8928678eb8ec224eef`. [Actions run 46746608282](https://github.com/sarveshthakre1/CredChain/actions/runs/46746608282) passed static, Node, real-EVM and browser checks including the inline rejection message. The owner then reported that message working on the Mac.
+
+These manual results are owner-reported observations, not direct remote control of the Mac. Administrator changes, fresh-wallet onboarding and cross-university revocation were covered by the automated EVM suite; a separate manual run of those cases was not reported. Rehearse the intended final presentation flow with fresh credentials before recording.
 
 The dependency installation reports npm audit advisories in the existing dependency tree. A functional test pass is not a dependency security audit; no forced dependency upgrade was applied.
 
