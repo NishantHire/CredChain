@@ -1,42 +1,43 @@
 # CredChain architecture
 
-The exact submitted project title is **CredChain: A Decentralized Academic Credential Verification System**.
+The browser calls a Node.js HTTP server. The server reads the Solidity registry through Ethers.js and prepares contract calls. The connected browser wallet signs the messages and sends all application transactions. Only the local deployment script uses Hardhat's unlocked accounts to create the initial registry and example participants.
 
-## Components
+## Main files
 
-```mermaid
-flowchart TD
-  U["University view"] --> A["Node backend"]
-  S["Student view"] --> V["Employer verifier view"]
-  V --> A
-  A -->|"Ethers / JSON-RPC"| C["Solidity registry on local Ethereum"]
-  A -->|"Signed JSON document"| S
-```
-
-All views run in one local application. They represent stakeholder workflows, not independently hosted organizations. The complete signed JSON is held in browser local storage or downloaded as a file. No central credential-content database is required for this prototype.
-
-## Identity and trust
-
-Hardhat account 0 is the administrator, account 1 is the university, account 2 is the test student, and account 3 is an unapproved actor for negative tests. Ethereum accounts sign transactions, so `msg.sender` enforces the contract's permission checks. The application derives `did:pkh:eip155:<chainId>:<address>` strings from those accounts.
-
-The administrator approves the university and its institution name. Real-world institution onboarding still has to happen outside the ledger. The Ethereum registry does not prove that an account genuinely belongs to a named university. Student browser authentication and proof of possession are future work, so merely selecting a view is never presented as a security boundary.
+| File | Purpose |
+| --- | --- |
+| `contracts/CredentialRegistry.sol` | DID registration, issuer approval, credential records, revocation, and events. |
+| `src/auth.mjs` | Domain-bound wallet challenges, one-use nonces, expiring sessions, and CSRF validation. |
+| `src/credentials.mjs` | Prepare wallet transactions, validate delivered documents, scope inboxes, and handle holder proofs. |
+| `src/core.mjs` | Credential schema, deterministic JSON serialization, SHA-256 fingerprints, and verification checks. |
+| `src/blockchain.mjs` | Read-only registry connection and deployment checks. No application signers. |
+| `src/store.mjs` | Atomic, deployment-scoped off-chain document delivery. |
+| `src/server.mjs` | API routes, role checks, same-origin restrictions, static files, and session cookies. |
+| `public/app.js` | MetaMask connection, message signing, transaction submission, inboxes, and verification UI. |
+| `scripts/deploy.mjs` | Deploy and prepare example accounts locally. |
 
 ## Issuance
 
-The backend builds a credential with a random ID, chain ID, institution, issuer address/DID, student address/DID/name, degree, and validity dates. Its canonical serializer sorts JSON keys and supports bounded educational data types. This serializer is versioned by the schema and is not a claimed RFC 8785 implementation.
-
-The university signs that exact canonical string using Ethers `signMessage` (Ethereum personal-message/EIP-191 signing). The contract stores SHA-256 of the canonical credential along with metadata. The signature remains in the off-chain envelope. The contract's record identifier is SHA-256 of the random credential ID.
+1. A registered, administrator-approved university authenticates its wallet with an ERC-4361-format sign-in message.
+2. The API checks its current on-chain approval and the recipient's registration. It returns the credential, canonical signing text, and encoded transaction.
+3. The wallet signs the credential using EIP-191 personal signing and sends the registry transaction.
+4. The server checks the mined transaction's sender, destination, method, credential identifier and digest. It separately verifies the signature and current registry record.
+5. The complete signed envelope is delivered to an off-chain file. API queries return it only to its issuer or subject wallet. A failed delivery can be retried without issuing a second credential.
 
 ## Verification
 
-The verifier validates the document schema, recovers the signing account, checks administrator approval of the institution, reads the record, compares the digest and issuer/student/expiry fields, checks the validity window, checks revocation, and checks the chain ID. A modified degree fails both the original signature and the document-integrity check. A revoked credential may still have a valid signature, but its current status makes it invalid.
+Document verification checks the issuer signature, current issuer approval/name, registry existence, fingerprint, issuer/student addresses, expiration consistency, current validity period, revocation, and chain ID. It does not by itself establish who presented a downloaded file.
 
-The contract's `verifyCredential` covers registry validity. The backend additionally verifies the off-chain issuer signature and the full schema. This split is part of the design and should be explained in the recording.
+An employer can request a one-time holder presentation bound to its own wallet, the student wallet, the document ID and digest, the chain, the registry address, a random nonce, and a ten-minute expiry. The student signs this request with the wallet recorded in the credential. The employer submits the presentation; the server validates all bindings and consumes the request only after successful verification. Replays, other employers, expired requests, and other student signatures fail. This is a project-specific presentation format, not a W3C VP implementation.
 
-## Revocation and events
+## Identity and authorization
 
-Only the issuing university can revoke its own credential. Disabling an issuer prevents new issuance and invalidates current credentials under that issuer while it is disabled. The contract emits identity, approval, issuance, and revocation events. The website reads these logs and displays the real transaction hashes.
+Only the registry administrator can approve university wallets. Universities must be approved at login and again on protected operations. Students and employers can choose those roles themselves; doing so grants no university privilege. A student must register before receiving a credential. Wallet authentication proves key control, not real-world identity or enrollment. Institutional checks are an off-chain responsibility.
 
-## Why use a blockchain?
+Session cookies are HTTP-only, SameSite=Strict, host-bound, and expire after thirty minutes. Authenticated writes require a separate CSRF token. A nonce is consumed on each login attempt. The app accepts only its exact server-generated sign-in message and only ordinary externally owned accounts. The local HTTP setup does not use Secure cookies; an Internet deployment would require HTTPS and a new security review.
 
-Independently operated universities and verifiers could share a status registry without giving one employer ownership of the central database. This local demo shows the mechanism and trust boundaries; it does not establish that such a consortium already exists. A conventional signed-credential/status-service architecture is a reasonable alternative for a single institution. The final report should compare operational complexity, governance, privacy, and verification availability.
+## Storage and deployment boundaries
+
+The local off-chain store contains plaintext signed documents for authenticated delivery and survives application restarts. The deployment namespace prevents records from a previous local chain from appearing as current inbox entries. No private keys are stored or returned by the HTTP server. Blockchain events and wallet addresses remain public to local chain participants.
+
+The JSON canonicalizer is deliberately schema-limited and educational, not RFC 8785. The registry is not upgradeable. Off-chain delivery is centralized. Browser wallets, the local RPC, server host, administrator, and approved universities remain explicit trust assumptions.

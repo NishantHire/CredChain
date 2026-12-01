@@ -1,56 +1,66 @@
 # CredChain: A Decentralized Academic Credential Verification System
 
-CredChain helps universities issue digital academic credentials. Students can save and share them, and employers can check whether they are valid, changed, expired, or revoked.
+CredChain helps a university issue a signed digital credential, a student keep and share it, and an employer check whether it is valid. The employer can also ask the student to prove ownership using their wallet.
 
-## Tech Stack
+I developed CredChain for my blockchain course at Arizona State University. The final implementation was also submitted through the [course team repository](https://github.com/sarveshthakre1/CredChain).
 
-- HTML, CSS, and JavaScript for the website
-- Node.js for the backend
-- Solidity for the smart contract
-- Hardhat for the local Ethereum blockchain
-- Ethers.js to connect the backend to the blockchain
+I built the website using HTML, CSS, JavaScript, and Node.js. The blockchain part uses Solidity, Ethers.js, and Hardhat. MetaMask is used to sign in and approve actions.
 
-## Setup
+## What you need
 
-Install Node.js 24 and open the project folder in VS Code.
+- [Node.js 24](https://nodejs.org/en/download), which includes npm.
+- [Git](https://git-scm.com/downloads/) to download the code.
+- [VS Code](https://code.visualstudio.com/download).
+- Chrome with the official [MetaMask extension](https://metamask.com/download).
 
-Open a terminal inside the project folder and install the dependencies:
+This project runs on your computer with test ETH. You do not need to buy cryptocurrency or enter payment details.
+
+## Download and start
+
+Download the project:
 
 ```bash
-npm install
+git clone https://github.com/NishantHire/CredChain.git
+cd CredChain
 ```
 
-## Run the Project
-
-In the first terminal, start the blockchain:
+Open the downloaded folder in VS Code. Choose **Terminal → New Terminal** and run:
 
 ```bash
+npm ci
 npm run chain
 ```
 
-Leave this terminal running.
-
-Open a second terminal in the same project folder. Deploy the contract, then start the website:
+Leave this terminal running. Open a second terminal in the same folder:
 
 ```bash
 npm run deploy
 npm start
 ```
 
-Open http://localhost:3000 in your browser. Keep both terminals running while using the website.
+Open http://localhost:3000. Keep both terminals running.
 
-## Use the Website
+## Set up MetaMask and use the website
 
-1. Open **University**, enter the student's name, degree, and validity period, and click **Sign & issue credential**.
-2. Click **Add to student wallet** to save it in the browser. Use **Download JSON** to save a copy.
-3. Click **Present to employer**, then **Verify credential**. A valid credential shows **VERIFIED**.
-4. To check an edited document, click **Prepare edited copy** and verify again. It should show **TAMPERED**.
-5. Restore the original using **Student wallet → Present to employer**. Revoke its credential ID from the University page, then verify again. It should show **REVOKED**.
-6. Open **Blockchain activity** to see issuance and revocation records.
+Follow the [step-by-step beginner guide](docs/SETUP.md). It explains:
 
-## Run the Tests
+1. How to import the university, student, and employer test accounts.
+2. How to connect the correct MetaMask account to localhost.
+3. How to issue, download, and verify a credential.
+4. How the student signs an employer's ownership request.
+5. How to test edited documents, reused proofs, and revocation.
+6. What to check if the student inbox is empty or a request expires.
 
-Keep the blockchain running and use another terminal:
+## Main features
+
+- Wallet sign-in and separate student inboxes.
+- Support for multiple approved universities and students.
+- Signed credentials with expiration and revocation.
+- One-time student wallet ownership proofs for employers.
+- Administrator approval of universities.
+- Blockchain activity records.
+
+## Run the checks
 
 ```bash
 npm test
@@ -58,8 +68,14 @@ npm run check
 npm run test:chain
 ```
 
-## Current Version
+The blockchain tests start their own test node on port 18545. The website uses port 8545.
 
-The system runs locally with one configured university and one student account. Separate stakeholder login, wallet authentication, and support for more universities and students are planned.
+See [validation results](docs/VALIDATION.md) for what was tested, and [architecture](docs/ARCHITECTURE.md) for the main code files.
 
-If you restart the blockchain, deploy the contract again, restart the website, and issue a fresh credential.
+## A few limits
+
+This is a local academic prototype. Institution names are examples. Wallet ownership does not prove a person's legal identity or that they earned a degree.
+
+The contract stores document fingerprints, wallet addresses, and credential status. Full documents are kept in the backend's local JSON file for delivery. That file is not encrypted or decentralized storage.
+
+Restarting the blockchain requires deploying again, restarting the website server, and issuing fresh credentials. Session and ownership-request details are explained in the beginner guide.
