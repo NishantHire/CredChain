@@ -268,20 +268,33 @@ for (const [input, target] of [['wallet-file', 'wallet-json'], ['verify-file', '
 });
 $('verify-json').addEventListener('input', clearVerification);
 bind('verify', async () => {
-  clearVerification(); const shared = sharedDocument();
-  const result = await api('verify', shared.presentation ? { presentation: shared.presentation } : { envelope: shared.envelope });
-  $('verification-empty').hidden = true; $('verification-result').hidden = false;
-  $('verification-status').textContent = result.status + ' · ' + result.message;
-  $('verification-status').classList.toggle('failure', !result.valid);
-  $('verification-status').classList.toggle('document-only', result.valid && !result.holderVerified);
-  $('checks').replaceChildren();
-  for (const check of result.checks || []) {
-    const line = document.createElement('div'); line.className = 'check ' + (check.passed ? 'pass' : 'fail');
-    line.textContent = (check.passed ? '✓ ' : '✕ ') + check.name; $('checks').append(line);
+  try {
+    clearVerification(); const shared = sharedDocument();
+    const result = await api('verify', shared.presentation ? { presentation: shared.presentation } : { envelope: shared.envelope });
+    $('verification-empty').hidden = true; $('verification-result').hidden = false;
+    $('verification-status').textContent = result.status + ' · ' + result.message;
+    $('verification-status').classList.toggle('failure', !result.valid);
+    $('verification-status').classList.toggle('document-only', result.valid && !result.holderVerified);
+    $('checks').replaceChildren();
+    for (const check of result.checks || []) {
+      const line = document.createElement('div'); line.className = 'check ' + (check.passed ? 'pass' : 'fail');
+      line.textContent = (check.passed ? '✓ ' : '✕ ') + check.name; $('checks').append(line);
+    }
+    const c = result.credential;
+    $('verification-details').textContent = c ? json({ student: c.student.name, studentWallet: c.student.account,
+      degree: c.degree, institution: c.institution, credentialId: c.id, holderWalletProved: !!result.holderVerified }) : '';
+  } catch (error) {
+    if (actor?.role === 'employer') {
+      $('verification-empty').hidden = true;
+      $('verification-result').hidden = false;
+      $('verification-status').textContent = 'VERIFICATION_NOT_COMPLETED · ' + error.message;
+      $('verification-status').classList.add('failure');
+      $('verification-status').classList.remove('document-only');
+      $('checks').replaceChildren();
+      $('verification-details').textContent = '';
+    }
+    throw error;
   }
-  const c = result.credential;
-  $('verification-details').textContent = c ? json({ student: c.student.name, studentWallet: c.student.account,
-    degree: c.degree, institution: c.institution, credentialId: c.id, holderWalletProved: !!result.holderVerified }) : '';
 });
 bind('tamper', () => {
   const value = readJSON($('verify-json').value), envelope = value.envelope || value;

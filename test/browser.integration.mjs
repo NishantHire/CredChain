@@ -58,6 +58,7 @@ test('browser: multi-account issuance, delivery, holder proof, tampering and rev
   await employer.locator('#verification-status').filter({ hasText: 'VERIFIED_HOLDER' }).waitFor();
   await employer.locator('#verify').click();
   await employer.locator('#notice').filter({ hasText: 'already been used' }).waitFor();
+  await employer.locator('#verification-status').filter({ hasText: 'VERIFICATION_NOT_COMPLETED' }).waitFor();
   await employer.locator('#verify-json').fill(JSON.stringify(envelope));
   await employer.locator('#tamper').click(); await employer.locator('#verify').click();
   await employer.locator('#verification-status').filter({ hasText: 'TAMPERED' }).waitFor();
