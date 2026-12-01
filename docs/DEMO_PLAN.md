@@ -1,3 +1,5 @@
+> Historical interim-version demo plan. The wallet-authenticated final implementation uses the workflow in README.md and docs/LOCAL_ACCEPTANCE.md.
+
 # Five-minute interim recording plan
 
 Project title: **CredChain: A Decentralized Academic Credential Verification System**.
