@@ -8,7 +8,11 @@
 
 The npm registry rejects package downloads in this workspace. Ethers 6.17.0's official bundled distribution was loaded from the tagged `ethers-io/ethers.js` repository for local authentication/HTTP checks. This temporary runtime is ignored by Git; normal installs use the package lock.
 
-## Separate checks to complete
+## Additional execution evidence
+
+GitHub Actions run [46732033325](https://github.com/sarveshthakre1/CredChain/actions/runs/46732033325) successfully installed dependencies and passed static checks, all 37 Node tests, and all 8 reported EVM tests. That run stopped at browser installation because its Ubuntu 26.04 image was unsupported by the pinned Playwright version. The workflow now pins Ubuntu 24.04; the browser result must be checked on the subsequent run.
+
+## Acceptance checks
 
 - `npm run test:chain`: compiles the unchanged registry and starts an isolated Hardhat node. Covers real transactions for two issuers and holders, cross-university revocation, issuer disabling, signatures, one-time holder proofs, expiry and activity logs.
 - `npm run test:browser`: real browser/HTTP/signatures with an injected test wallet adapter and registry double. Covers role sign-in, document delivery and inbox isolation, ownership proof/replay, tampering, revocation, account-change sign-out, and mobile overflow.
