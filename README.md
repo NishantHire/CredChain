@@ -2,7 +2,7 @@
 
 CredChain helps a university issue a signed digital credential, a student keep and share it, and an employer check whether it is valid. The employer can also ask the student to prove ownership using their wallet.
 
-I developed CredChain for my blockchain course at Arizona State University. The final implementation was also submitted through the [course team repository](https://github.com/sarveshthakre1/CredChain).
+I developed CredChain for my blockchain course at Arizona State University.
 
 I built the website using HTML, CSS, JavaScript, and Node.js. The blockchain part uses Solidity, Ethers.js, and Hardhat. MetaMask is used to sign in and approve actions.
 
