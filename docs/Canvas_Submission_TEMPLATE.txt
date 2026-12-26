@@ -1,6 +1,0 @@
-Project: CredChain: A Decentralized Academic Credential Verification System
-
-Zoom recording link: [PASTE THE ACTUAL RECORDING LINK]
-Recording passcode: [PASTE THE ACTUAL RECORDING PASSCODE, OR STATE NO PASSCODE IF APPLICABLE]
-
-Replace the placeholders before submitting this .txt file to Canvas.
